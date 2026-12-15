@@ -1,0 +1,145 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ArchitectureDiagram from './ArchitectureDiagram.astro';
+import { siteContent, type Lang } from '../data/site';
+import { featuredProjects, type FeaturedProject } from '../data/projects';
+import { findPublicImage } from '../utils/media';
+
+interface Props {
+  project: FeaturedProject;
+  lang: Lang;
+}
+
+const { project, lang } = Astro.props;
+const t = siteContent[lang];
+const loc = project.locales[lang];
+const resolvedScreenshot = project.screenshotPath ?? findPublicImage(project.slug);
+
+const homeHref = lang === 'en' ? '/' : '/fr/';
+const projectPrefix = lang === 'en' ? '/projects/' : '/fr/projects/';
+const currentPath = `${projectPrefix}${project.slug}/`;
+
+const currentIdx = featuredProjects.findIndex((p) => p.slug === project.slug);
+const nextProject = featuredProjects[(currentIdx + 1) % featuredProjects.length];
+const nextLoc = nextProject.locales[lang];
+---
+
+<BaseLayout
+  lang={lang}
+  title={`${loc.title} · Timoté Godard`}
+  description={loc.summary}
+  currentPath={currentPath}
+>
+  <div class="case-header">
+    <div class="container">
+      <a class="back-link" href={`${homeHref}#projects`}>
+        {t.caseStudy.backToAll}
+      </a>
+
+      <div class="project-meta">
+        <span class="project-num">{project.index}</span>
+        <span class="project-year">{project.year}</span>
+        <span class="badge">{project.commitsLabel}</span>
+        <span
+          class={
+            project.statusKind === 'homelab'
+              ? 'badge badge-amber'
+              : 'badge badge-accent'
+          }
+        >
+          {loc.statusLabel}
+        </span>
+      </div>
+
+      <h1 class="case-title">{loc.title}</h1>
+      <p class="case-lead">{loc.summary}</p>
+
+      <div class="project-footer">
+        <ul class="tag-list">
+          {project.stack.map((tech) => (
+            <li class="tag">{tech}</li>
+          ))}
+        </ul>
+
+        <div class="project-actions" style="margin-top:6px;">
+          <a
+            class="btn btn-primary btn-sm"
+            href={project.githubUrl}
+            target="_blank"
+            rel="noopener"
+          >
+            {t.caseStudy.viewOnGithub} →
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="case-diagram-block">
+      <div class="schematic-frame" style="padding:20px;">
+        <div class="schematic-caption">
+          <span>{t.caseStudy.architectureHeading}</span>
+          <span>{loc.category}</span>
+        </div>
+        <div class="schematic-svg-wrap" style="max-width:680px; margin:0 auto; width:100%;">
+          <ArchitectureDiagram diagramKey={project.diagramKey} lang={lang} large />
+        </div>
+      </div>
+    </div>
+
+    <div class="case-body">
+      <section class="case-section">
+        <h2>{t.caseStudy.problemHeading}</h2>
+        <p>{loc.problem}</p>
+      </section>
+
+      <section class="case-section">
+        <h2>{t.caseStudy.architectureHeading}</h2>
+        <p>{loc.architecture}</p>
+      </section>
+
+      <section class="case-section">
+        <h2>{t.caseStudy.decisionsHeading}</h2>
+        <div class="decisions-list">
+          {
+            loc.decisions.map((dec) => (
+              <div class="decision-card">
+                <h3>{dec.title}</h3>
+                <p>{dec.detail}</p>
+              </div>
+            ))
+          }
+        </div>
+      </section>
+
+      <section class="case-section">
+        <h2>{t.caseStudy.outcomeHeading}</h2>
+        <p>{loc.outcome}</p>
+      </section>
+
+      <section class="case-section">
+        <h2>{t.caseStudy.visualsHeading}</h2>
+        {
+          resolvedScreenshot ? (
+            <figure class="media-figure">
+              <img src={resolvedScreenshot} alt={loc.title} loading="lazy" />
+              <figcaption class="media-caption">{loc.title}</figcaption>
+            </figure>
+          ) : (
+            <div class="visual-slot">{loc.screenshotSlotNote}</div>
+          )
+        }
+      </section>
+
+      <nav class="case-nav" aria-label="Case study navigation">
+        <a class="btn btn-sm" href={`${homeHref}#projects`}>
+          ← {t.caseStudy.allProjects}
+        </a>
+        <a class="btn btn-sm" href={`${projectPrefix}${nextProject.slug}/`}>
+          {t.caseStudy.nextProject}: {nextLoc.title} →
+        </a>
+      </nav>
+    </div>
+  </div>
+</BaseLayout>

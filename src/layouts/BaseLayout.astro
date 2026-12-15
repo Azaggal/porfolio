@@ -1,0 +1,267 @@
+---
+import '../styles/global.css';
+import { profile, siteContent, type Lang } from '../data/site';
+
+interface Props {
+  lang: Lang;
+  title?: string;
+  description?: string;
+  currentPath?: string;
+}
+
+const { lang, title, description, currentPath = '/' } = Astro.props;
+const t = siteContent[lang];
+
+const pageTitle = title ?? t.metaTitle;
+const pageDesc = description ?? t.metaDescription;
+const homeHref = lang === 'en' ? '/' : '/fr/';
+
+const normalizedPath = currentPath.endsWith('/') ? currentPath : `${currentPath}/`;
+const enHref =
+  lang === 'en'
+    ? normalizedPath
+    : normalizedPath.replace(/^\/fr(\/|$)/, '/') || '/';
+const frHref =
+  lang === 'fr'
+    ? normalizedPath
+    : normalizedPath === '/'
+      ? '/fr/'
+      : `/fr${normalizedPath}`;
+
+const navItems = [
+  { label: t.nav.projects, href: `${homeHref}#projects` },
+  { label: t.nav.experience, href: `${homeHref}#experience` },
+  { label: t.nav.homelab, href: `${homeHref}#homelab` },
+  { label: t.nav.hardware, href: `${homeHref}#hardware` },
+  { label: t.nav.skills, href: `${homeHref}#skills` },
+  { label: t.nav.contact, href: '#contact' },
+];
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={pageDesc} />
+    <meta name="author" content={profile.name} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={pageDesc} />
+    <meta property="og:type" content="website" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script is:inline>
+      (function () {
+        try {
+          var saved = localStorage.getItem('tg-theme');
+          var prefersDark =
+            window.matchMedia &&
+            window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = saved || (prefersDark ? 'dark' : 'light');
+          if (theme === 'dark') {
+            document.documentElement.setAttribute('data-theme', 'dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">{t.skipToContent}</a>
+
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href={homeHref}>
+          <span class="brand-mark">{profile.initials}</span>
+          <span>{profile.name}</span>
+        </a>
+
+        <nav class="nav-links" aria-label="Primary">
+          {navItems.map((item) => <a href={item.href}>{item.label}</a>)}
+        </nav>
+
+        <div class="header-controls">
+          <div class="lang-switch" role="group" aria-label="Language">
+            <a href={enHref} class={lang === 'en' ? 'active' : ''} hreflang="en">
+              EN
+            </a>
+            <a href={frHref} class={lang === 'fr' ? 'active' : ''} hreflang="fr">
+              FR
+            </a>
+          </div>
+
+          <button
+            type="button"
+            class="icon-btn"
+            id="theme-toggle"
+            aria-label={lang === 'en' ? 'Toggle color theme' : 'Changer le thème'}
+            title={lang === 'en' ? 'Toggle theme' : 'Changer le thème'}
+          >
+            <svg
+              class="theme-icon-sun"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+            </svg>
+            <svg
+              class="theme-icon-moon"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            class="icon-btn menu-toggle"
+            id="menu-toggle"
+            aria-expanded="false"
+            aria-controls="mobile-nav"
+            aria-label={lang === 'en' ? 'Open menu' : 'Ouvrir le menu'}
+          >
+            <svg
+              width="17"
+              height="17"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <line x1="4" y1="7" x2="20" y2="7" />
+              <line x1="4" y1="12" x2="20" y2="12" />
+              <line x1="4" y1="17" x2="20" y2="17" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile">
+        {navItems.map((item) => <a href={item.href}>{item.label}</a>)}
+      </nav>
+    </header>
+
+    <main id="main-content">
+      <slot />
+    </main>
+
+    <footer id="contact" class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div>
+            <h2 class="footer-title">{t.footer.title}</h2>
+            <p class="footer-copy">{t.footer.copy}</p>
+            <div class="footer-links">
+              <a class="btn btn-primary btn-sm" href={`mailto:${profile.email}`}>
+                {profile.email}
+              </a>
+              <button
+                type="button"
+                class="btn btn-sm js-copy-email"
+                data-email={profile.email}
+                data-label={t.hero.ctaCopyEmail}
+                data-copied={t.hero.copiedEmail}
+              >
+                {t.hero.ctaCopyEmail}
+              </button>
+              <a class="btn btn-sm" href={profile.cvUrl} target="_blank" rel="noopener">
+                {t.hero.ctaCv}
+              </a>
+              <a class="btn btn-sm" href={profile.githubUrl} target="_blank" rel="noopener">
+                GitHub
+              </a>
+              <a class="btn btn-sm" href={profile.linkedinUrl} target="_blank" rel="noopener">
+                LinkedIn
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer-colophon">
+          <span>{t.footer.colophon}</span>
+          <span>
+            <a href={profile.repoUrl} target="_blank" rel="noopener">
+              timote-godard.github.io
+            </a>
+            {' · '}
+            {profile.location}
+          </span>
+        </div>
+      </div>
+    </footer>
+
+    <script is:inline>
+      (function () {
+        var themeBtn = document.getElementById('theme-toggle');
+        if (themeBtn) {
+          themeBtn.addEventListener('click', function () {
+            var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            var next = isDark ? 'light' : 'dark';
+            if (next === 'dark') {
+              document.documentElement.setAttribute('data-theme', 'dark');
+            } else {
+              document.documentElement.removeAttribute('data-theme');
+            }
+            try {
+              localStorage.setItem('tg-theme', next);
+            } catch (e) {}
+          });
+        }
+
+        var menuBtn = document.getElementById('menu-toggle');
+        var mobileNav = document.getElementById('mobile-nav');
+        if (menuBtn && mobileNav) {
+          menuBtn.addEventListener('click', function () {
+            var open = mobileNav.classList.toggle('open');
+            menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+          });
+          mobileNav.querySelectorAll('a').forEach(function (link) {
+            link.addEventListener('click', function () {
+              mobileNav.classList.remove('open');
+              menuBtn.setAttribute('aria-expanded', 'false');
+            });
+          });
+        }
+
+        document.querySelectorAll('.js-copy-email').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var email = btn.getAttribute('data-email');
+            var defaultLabel = btn.getAttribute('data-label') || 'Copy email';
+            var copiedLabel = btn.getAttribute('data-copied') || 'Copied!';
+            if (navigator.clipboard && email) {
+              navigator.clipboard.writeText(email).then(function () {
+                btn.textContent = copiedLabel;
+                setTimeout(function () {
+                  btn.textContent = defaultLabel;
+                }, 1800);
+              });
+            }
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>
